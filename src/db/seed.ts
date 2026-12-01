@@ -633,8 +633,8 @@ async function runSeed() {
       managerEmail: 'noor@learnapp.com',
     });
 
-    // 2. Ensure July–November 2026 cycles exist
-    console.log('Ensuring July–November 2026 cycles...');
+    // 2. Ensure November 2026 cycle exists (older months are not seeded — purged from DB)
+    console.log('Ensuring November 2026 cycle...');
     const currentYear = 2026;
 
     async function ensureCycle(data: {
@@ -668,54 +668,6 @@ async function runSeed() {
     }
 
     await ensureCycle({
-      name: 'July 2026 Cycle',
-      month: 7,
-      year: currentYear,
-      startDate: '2026-07-01',
-      endDate: '2026-07-31',
-      goalSubmissionDeadline: '2026-07-20',
-      proofSubmissionDeadline: '2026-07-28',
-      reviewDeadline: '2026-07-31',
-      status: 'Closed',
-    });
-
-    await ensureCycle({
-      name: 'August 2026 Cycle',
-      month: 8,
-      year: currentYear,
-      startDate: '2026-08-01',
-      endDate: '2026-08-31',
-      goalSubmissionDeadline: '2026-08-10',
-      proofSubmissionDeadline: '2026-08-28',
-      reviewDeadline: '2026-08-31',
-      status: 'Closed',
-    });
-
-    await ensureCycle({
-      name: 'September 2026 Cycle',
-      month: 9,
-      year: currentYear,
-      startDate: '2026-09-01',
-      endDate: '2026-09-30',
-      goalSubmissionDeadline: '2026-09-10',
-      proofSubmissionDeadline: '2026-09-28',
-      reviewDeadline: '2026-09-30',
-      status: 'Closed',
-    });
-
-    await ensureCycle({
-      name: 'October 2026 Cycle',
-      month: 10,
-      year: currentYear,
-      startDate: '2026-10-01',
-      endDate: '2026-10-31',
-      goalSubmissionDeadline: '2026-10-10',
-      proofSubmissionDeadline: '2026-10-28',
-      reviewDeadline: '2026-10-31',
-      status: 'Closed',
-    });
-
-    await ensureCycle({
       name: 'November 2026 Cycle',
       month: 11,
       year: currentYear,
@@ -724,23 +676,23 @@ async function runSeed() {
       goalSubmissionDeadline: '2026-11-10',
       proofSubmissionDeadline: '2026-11-28',
       reviewDeadline: '2026-11-30',
-      status: 'Active',
+      status: 'Closed',
     });
 
-    const [julyCycle] = await db
+    const [novemberCycle] = await db
       .select({ id: incentiveCycles.id })
       .from(incentiveCycles)
-      .where(and(eq(incentiveCycles.month, 7), eq(incentiveCycles.year, currentYear)))
+      .where(and(eq(incentiveCycles.month, 11), eq(incentiveCycles.year, currentYear)))
       .limit(1);
 
-    if (julyCycle) {
+    if (novemberCycle) {
       const backfilled = await db
         .update(cheers)
-        .set({ cycleId: julyCycle.id })
+        .set({ cycleId: novemberCycle.id })
         .where(isNull(cheers.cycleId))
         .returning({ id: cheers.id });
       if (backfilled.length > 0) {
-        console.log(`Assigned ${backfilled.length} existing cheers to July 2026 cycle.`);
+        console.log(`Assigned ${backfilled.length} existing cheers to November 2026 cycle.`);
       }
     }
 
@@ -764,11 +716,7 @@ async function runSeed() {
     console.log('\n=========================================');
     console.log('DATABASE AND CYCLE SEEDING COMPLETE!');
     console.log('Seeded Monthly Cycles:');
-    console.log('1. July 2026 Cycle      - Closed');
-    console.log('2. August 2026 Cycle   - Closed');
-    console.log('3. September 2026 Cycle - Closed');
-    console.log('4. October 2026 Cycle  - Closed');
-    console.log('5. November 2026 Cycle - Active');
+    console.log('1. November 2026 Cycle - Closed');
     console.log('=========================================\n');
 
   } catch (err) {

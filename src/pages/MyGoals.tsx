@@ -12,6 +12,7 @@ import {
   isOctober2026Cycle,
   isNovember2026Cycle,
 } from '../cycleLock';
+import { isUiVisibleCycle } from '../uiCycles';
 import { isAugust2026EligibleProfile } from '../augustEligibility';
 import {
   getOctober2026EliminationReason,
@@ -352,7 +353,9 @@ export default function MyGoals() {
       if (cyclesRes.error) throw cyclesRes.error;
 
       const loadedProfiles = profilesRes.data || [];
-      const cyclesData = cyclesRes.data || [];
+      const cyclesData = (cyclesRes.data || []).filter((c) =>
+        isUiVisibleCycle({ month: c.month, year: c.year })
+      );
       setProfilesList(loadedProfiles);
       setCycles(cyclesData);
       setRosterLoaded(loadedProfiles.length > 0);
