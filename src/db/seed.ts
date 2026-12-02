@@ -633,8 +633,8 @@ async function runSeed() {
       managerEmail: 'noor@learnapp.com',
     });
 
-    // 2. Ensure November 2026 cycle exists (older months are not seeded — purged from DB)
-    console.log('Ensuring November 2026 cycle...');
+    // 2. Ensure December 2026 cycle exists (older months are not seeded — purged from DB)
+    console.log('Ensuring December 2026 cycle...');
     const currentYear = 2026;
 
     async function ensureCycle(data: {
@@ -667,19 +667,7 @@ async function runSeed() {
       return created;
     }
 
-    await ensureCycle({
-      name: 'November 2026 Cycle',
-      month: 11,
-      year: currentYear,
-      startDate: '2026-11-01',
-      endDate: '2026-11-30',
-      goalSubmissionDeadline: '2026-11-10',
-      proofSubmissionDeadline: '2026-11-28',
-      reviewDeadline: '2026-11-30',
-      status: 'Closed',
-    });
-
-    await ensureCycle({
+    const decemberCycleRow = await ensureCycle({
       name: 'December 2026 Cycle',
       month: 12,
       year: currentYear,
@@ -691,21 +679,13 @@ async function runSeed() {
       status: 'Active',
     });
 
-    const [novemberCycle] = await db
-      .select({ id: incentiveCycles.id })
-      .from(incentiveCycles)
-      .where(and(eq(incentiveCycles.month, 11), eq(incentiveCycles.year, currentYear)))
-      .limit(1);
-
-    if (novemberCycle) {
-      const backfilled = await db
-        .update(cheers)
-        .set({ cycleId: novemberCycle.id })
-        .where(isNull(cheers.cycleId))
-        .returning({ id: cheers.id });
-      if (backfilled.length > 0) {
-        console.log(`Assigned ${backfilled.length} existing cheers to November 2026 cycle.`);
-      }
+    const backfilled = await db
+      .update(cheers)
+      .set({ cycleId: decemberCycleRow.id })
+      .where(isNull(cheers.cycleId))
+      .returning({ id: cheers.id });
+    if (backfilled.length > 0) {
+      console.log(`Assigned ${backfilled.length} existing cheers to December 2026 cycle.`);
     }
 
     // 3. Remove employees no longer on the roster (goals cascade-delete with profile)
@@ -728,8 +708,7 @@ async function runSeed() {
     console.log('\n=========================================');
     console.log('DATABASE AND CYCLE SEEDING COMPLETE!');
     console.log('Seeded Monthly Cycles:');
-    console.log('1. November 2026 Cycle - Closed');
-    console.log('2. December 2026 Cycle - Active');
+    console.log('1. December 2026 Cycle - Active');
     console.log('=========================================\n');
 
   } catch (err) {

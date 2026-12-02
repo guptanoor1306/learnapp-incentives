@@ -28,6 +28,7 @@
     "apply:august-eligibility": "tsx scripts/apply-august-eligibility.ts",
     "purge:jul-sep-2026": "tsx scripts/purge-closed-cycle-data.ts --confirm",
     "purge:pre-nov-2026": "tsx scripts/purge-pre-november-2026.ts --confirm",
+    "purge:nov-2026": "tsx scripts/purge-november-2026.ts --confirm",
     "close:november-2026": "tsx scripts/close-november-2026.ts",
     "export:november-progress": "tsx scripts/export-november-progress.ts",
     "extract:july-goals": "python3 scripts/extract-july-goals.py",

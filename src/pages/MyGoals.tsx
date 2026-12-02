@@ -375,11 +375,9 @@ export default function MyGoals() {
 
       if (cyclesData.length > 0) {
         const decemberCycle = cyclesData.find((c) => c.month === 12 && c.year === 2026);
-        const novemberCycle = cyclesData.find((c) => c.month === 11 && c.year === 2026);
         const activeCycle =
           decemberCycle ||
           cyclesData.find((c) => c.status === 'Active') ||
-          novemberCycle ||
           cyclesData.find((c) => c.status !== 'Draft') ||
           cyclesData[0];
         setSelectedCycleId(activeCycle.id);
