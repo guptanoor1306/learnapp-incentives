@@ -28,6 +28,12 @@ export function isNovember2026Cycle(
   return !!cycle && cycle.month === 11 && cycle.year === 2026;
 }
 
+export function isDecember2026Cycle(
+  cycle: { month: number; year: number } | null | undefined
+): boolean {
+  return !!cycle && cycle.month === 12 && cycle.year === 2026;
+}
+
 export function isCycleLocked(
   cycle: { month: number; year: number; status?: string } | null | undefined
 ): boolean {

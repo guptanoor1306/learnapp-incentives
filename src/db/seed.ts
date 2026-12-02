@@ -679,6 +679,18 @@ async function runSeed() {
       status: 'Closed',
     });
 
+    await ensureCycle({
+      name: 'December 2026 Cycle',
+      month: 12,
+      year: currentYear,
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      goalSubmissionDeadline: '2026-12-10',
+      proofSubmissionDeadline: '2026-12-28',
+      reviewDeadline: '2026-12-31',
+      status: 'Active',
+    });
+
     const [novemberCycle] = await db
       .select({ id: incentiveCycles.id })
       .from(incentiveCycles)
@@ -717,6 +729,7 @@ async function runSeed() {
     console.log('DATABASE AND CYCLE SEEDING COMPLETE!');
     console.log('Seeded Monthly Cycles:');
     console.log('1. November 2026 Cycle - Closed');
+    console.log('2. December 2026 Cycle - Active');
     console.log('=========================================\n');
 
   } catch (err) {

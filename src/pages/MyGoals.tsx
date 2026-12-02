@@ -11,9 +11,22 @@ import {
   isSeptember2026Cycle,
   isOctober2026Cycle,
   isNovember2026Cycle,
+  isDecember2026Cycle,
 } from '../cycleLock';
 import { isUiVisibleCycle } from '../uiCycles';
 import { isAugust2026EligibleProfile } from '../augustEligibility';
+import {
+  isDecember2026EligibleProfile,
+  DECEMBER_2026_INELIGIBLE_MESSAGE,
+} from '../december2026Eligibility';
+import {
+  isDecember2026OptOutProfile,
+  DECEMBER_2026_OPT_OUT_MESSAGE,
+} from '../december2026OptOut';
+import {
+  isDecember2026NotEligibleProfile,
+  DECEMBER_2026_NOT_ELIGIBLE_MESSAGE,
+} from '../december2026NotEligible';
 import {
   getOctober2026EliminationReason,
   getOctober2026EliminationMessage,
@@ -361,10 +374,12 @@ export default function MyGoals() {
       setRosterLoaded(loadedProfiles.length > 0);
 
       if (cyclesData.length > 0) {
+        const decemberCycle = cyclesData.find((c) => c.month === 12 && c.year === 2026);
         const novemberCycle = cyclesData.find((c) => c.month === 11 && c.year === 2026);
         const activeCycle =
-          novemberCycle ||
+          decemberCycle ||
           cyclesData.find((c) => c.status === 'Active') ||
+          novemberCycle ||
           cyclesData.find((c) => c.status !== 'Draft') ||
           cyclesData[0];
         setSelectedCycleId(activeCycle.id);
@@ -487,8 +502,10 @@ export default function MyGoals() {
   const isAugustCycle = isAugust2026Cycle(selectedCycle);
   const isOctoberCycle = isOctober2026Cycle(selectedCycle);
   const isNovemberCycle = isNovember2026Cycle(selectedCycle);
+  const isDecemberCycle = isDecember2026Cycle(selectedCycle);
   const isProfileEligible = (profile: Profile | null | undefined) => {
     if (isAugustCycle) return isAugust2026EligibleProfile(profile, selectedCycle);
+    if (isDecemberCycle) return isDecember2026EligibleProfile(profile, selectedCycle);
     if (isOctoberCycle && isOctober2026EliminatedProfile(profile, selectedCycle)) {
       return false;
     }
@@ -517,7 +534,12 @@ export default function MyGoals() {
             if (isNovember2026EliminatedProfile(owner, selectedCycle)) return false;
             return true;
           })
-        : allGoals;
+        : isDecemberCycle
+          ? allGoals.filter((g) => {
+              const owner = profilesList.find((p) => p.id === g.employee_id);
+              return isDecember2026EligibleProfile(owner, selectedCycle);
+            })
+          : allGoals;
 
   const ensureProgressEditable = () => {
     if (isSelectedCycleLocked) {
@@ -544,6 +566,20 @@ export default function MyGoals() {
       }
       if (isNovember2026OptOutProfile(profile, selectedCycle)) {
         setErrorMsg(NOVEMBER_2026_OPT_OUT_MESSAGE);
+        return false;
+      }
+    }
+    if (isDecemberCycle) {
+      if (isDecember2026OptOutProfile(profile, selectedCycle)) {
+        setErrorMsg(DECEMBER_2026_OPT_OUT_MESSAGE);
+        return false;
+      }
+      if (isDecember2026NotEligibleProfile(profile, selectedCycle)) {
+        setErrorMsg(DECEMBER_2026_NOT_ELIGIBLE_MESSAGE);
+        return false;
+      }
+      if (!isDecember2026EligibleProfile(profile, selectedCycle)) {
+        setErrorMsg(DECEMBER_2026_INELIGIBLE_MESSAGE);
         return false;
       }
     }
@@ -1103,6 +1139,7 @@ export default function MyGoals() {
     const rows = profilesList
       .filter((profile) => {
         if (isAugustCycle && !isProfileEligible(profile)) return false;
+        if (isDecemberCycle && !isProfileEligible(profile)) return false;
         if (isOctoberCycle && isOctober2026EliminatedProfile(profile, selectedCycle)) {
           return false;
         }
@@ -1159,6 +1196,7 @@ export default function MyGoals() {
   // Filter profiles based on selected department, no goals filter, and text search
   const filteredProfiles = profilesList.filter(p => {
     if (isAugustCycle && !isProfileEligible(p)) return false;
+    if (isDecemberCycle && !isProfileEligible(p)) return false;
     if (
       isOctoberCycle &&
       !showNoGoalsOnly &&
@@ -1189,6 +1227,7 @@ export default function MyGoals() {
 
   const noGoalsCount = profilesList.filter(p => {
     if (isAugustCycle && !isProfileEligible(p)) return false;
+    if (isDecemberCycle && !isProfileEligible(p)) return false;
     if (selectedDepartment !== 'All' && p.department !== selectedDepartment) return false;
     const pGoals = cycleGoals.filter(g => g.employee_id === p.id);
     return pGoals.length === 0;
@@ -1274,6 +1313,11 @@ export default function MyGoals() {
   );
   const loggedInNovemberOptOut = isNovember2026OptOutProfile(loggedInProfile, selectedCycle);
   const loggedInNovemberElimination = getNovember2026EliminationReason(
+    loggedInProfile,
+    selectedCycle
+  );
+  const loggedInDecemberOptOut = isDecember2026OptOutProfile(loggedInProfile, selectedCycle);
+  const loggedInDecemberNotEligible = isDecember2026NotEligibleProfile(
     loggedInProfile,
     selectedCycle
   );
@@ -2317,6 +2361,31 @@ export default function MyGoals() {
                 <p className="text-xs font-mono text-violet-300 uppercase font-bold">Opted out</p>
                 <p className="text-[10px] text-zinc-400 max-w-md mx-auto normal-case">
                   {NOVEMBER_2026_OPT_OUT_MESSAGE}
+                </p>
+              </div>
+            ) : isDecemberCycle && loggedInDecemberOptOut ? (
+              <div className="py-12 text-center bg-zinc-950/20 rounded-xl border border-dashed border-violet-500/30 space-y-2 px-4">
+                <p className="text-xs font-mono text-violet-300 uppercase font-bold">Opted out</p>
+                <p className="text-[10px] text-zinc-400 max-w-md mx-auto normal-case">
+                  {DECEMBER_2026_OPT_OUT_MESSAGE}
+                </p>
+              </div>
+            ) : isDecemberCycle && loggedInDecemberNotEligible ? (
+              <div className="py-12 text-center bg-zinc-950/20 rounded-xl border border-dashed border-amber-500/30 space-y-2 px-4">
+                <p className="text-xs font-mono text-amber-400 uppercase font-bold">
+                  Not eligible for December 2026
+                </p>
+                <p className="text-[10px] text-zinc-400 max-w-md mx-auto normal-case">
+                  {DECEMBER_2026_NOT_ELIGIBLE_MESSAGE}
+                </p>
+              </div>
+            ) : isDecemberCycle && !isLoggedInEligibleForCycle ? (
+              <div className="py-12 text-center bg-zinc-950/20 rounded-xl border border-dashed border-amber-500/30 space-y-2 px-4">
+                <p className="text-xs font-mono text-amber-400 uppercase font-bold">
+                  Not eligible for December 2026
+                </p>
+                <p className="text-[10px] text-zinc-400 max-w-md mx-auto normal-case">
+                  {DECEMBER_2026_INELIGIBLE_MESSAGE}
                 </p>
               </div>
             ) : (
